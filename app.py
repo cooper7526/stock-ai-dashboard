@@ -4,6 +4,114 @@ import pandas as pd
 
 st.set_page_config(page_title="台股 AI 趨勢戰情看板", layout="wide")
 
+# 自訂 4 個子頁籤的顏色區隔（平時柔和底色＋框線，點選後變實心深色＋白字）
+st.markdown("""
+<style>
+div[data-baseweb="tab-list"] {
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: none;
+    padding-bottom: 6px;
+}
+
+div[data-baseweb="tab-list"] button[data-baseweb="tab"] {
+    border-radius: 8px;
+    padding: 6px 14px;
+    border: 1.5px solid transparent;
+    height: auto;
+    transition: all 0.15s ease;
+}
+
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:hover {
+    filter: brightness(0.95);
+}
+
+div[data-baseweb="tab-list"] button[data-baseweb="tab"] p {
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+    margin: 0 !important;
+}
+
+/* 隱藏預設的紅色底線，避免與彩色頁籤衝突 */
+div[data-baseweb="tab-highlight"],
+div[data-baseweb="tab-border"] {
+    display: none !important;
+}
+
+/* 1. 主控總監戰情摘要 — 藍色 */
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(1) {
+    background-color: #E8F1FD !important;
+    border-color: #93C5FD !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(1),
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(1) p {
+    color: #1D4ED8 !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(1)[aria-selected="true"] {
+    background-color: #2563EB !important;
+    border-color: #2563EB !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(1)[aria-selected="true"],
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(1)[aria-selected="true"] p {
+    color: #FFFFFF !important;
+}
+
+/* 2. 財報量化分析師 — 綠色 */
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(2) {
+    background-color: #E8F8F0 !important;
+    border-color: #6EE7B7 !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(2),
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(2) p {
+    color: #047857 !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(2)[aria-selected="true"] {
+    background-color: #059669 !important;
+    border-color: #059669 !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(2)[aria-selected="true"],
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(2)[aria-selected="true"] p {
+    color: #FFFFFF !important;
+}
+
+/* 3. 質化情報研究員 — 紫色 */
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(3) {
+    background-color: #F3EFFE !important;
+    border-color: #C4B5FD !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(3),
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(3) p {
+    color: #6D28D9 !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(3)[aria-selected="true"] {
+    background-color: #7C3AED !important;
+    border-color: #7C3AED !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(3)[aria-selected="true"],
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(3)[aria-selected="true"] p {
+    color: #FFFFFF !important;
+}
+
+/* 4. 原始新聞探針清單 — 橘色 */
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(4) {
+    background-color: #FFF4E5 !important;
+    border-color: #FCD34D !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(4),
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(4) p {
+    color: #B45309 !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(4)[aria-selected="true"] {
+    background-color: #D97706 !important;
+    border-color: #D97706 !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(4)[aria-selected="true"],
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(4)[aria-selected="true"] p {
+    color: #FFFFFF !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
 # 部署至雲端時，自動將 Secrets 寫入環境變數（在 Colab 內會自動略過）
 try:
     for key in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "FINMIND_TOKEN"):
